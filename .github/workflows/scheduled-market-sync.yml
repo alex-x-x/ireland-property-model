@@ -1,0 +1,22 @@
+name: Scheduled Market Data Sync & Deploy
+
+# Kept separate from deploy.yml because GitHub disables an entire workflow file
+# (including push triggers) after 60 days of repository inactivity if it contains
+# a schedule trigger.
+on:
+  schedule:
+    # Post-market close snapshots with automatic retries: 21:30, 22:30, 23:30 UTC Mon-Fri
+    - cron: '30 21,22,23 * * 1-5'
+    # Morning pre-market verification check: 07:00 UTC Mon-Fri
+    - cron: '0 7 * * 1-5'
+
+permissions: {}
+
+jobs:
+  sync-and-deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # Concurrency ('pages') is enforced inside deploy.yml to avoid caller/callee lock deadlocks.
+    uses: ./.github/workflows/deploy.yml
